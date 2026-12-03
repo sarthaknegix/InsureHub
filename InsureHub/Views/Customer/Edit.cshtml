@@ -1,0 +1,139 @@
+
+@model InsureHub.Models.Customer
+
+@{
+    ViewData["Title"] = "Add Customer";
+}
+
+<h1 class="dashboard-title">Add New Customer</h1>
+
+<p class="text-muted">
+    Enter customer information below.
+</p>
+
+<div class="dashboard-panel">
+
+    <form asp-action="Edit"
+      asp-route-id="@Model.CustomerId"
+      method="post">
+
+    <input type="hidden" asp-for="CustomerId" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <h5 class="mb-4">Personal Information</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <input asp-for="FullName"
+                       class="form-control"
+                       placeholder="Enter full name" />
+                <span asp-validation-for="FullName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Email Address</label>
+                <input asp-for="Email"
+                       class="form-control"
+                       placeholder="Enter email address" />
+                <span asp-validation-for="Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input asp-for="PhoneNumber"
+                       class="form-control"
+                       placeholder="Enter phone number" />
+                <span asp-validation-for="PhoneNumber"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Date of Birth</label>
+                <input asp-for="DateOfBirth"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="DateOfBirth"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Gender</label>
+
+                <select asp-for="Gender" class="form-select">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <span asp-validation-for="Gender"
+                      class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <h5 class="mb-4">Address Information</h5>
+
+        <div class="row g-3">
+
+            <div class="col-12">
+                <label class="form-label">Address</label>
+                <textarea asp-for="Address"
+                          class="form-control"
+                          rows="3"></textarea>
+                <span asp-validation-for="Address"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">City</label>
+                <input asp-for="City" class="form-control" />
+                <span asp-validation-for="City"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">State</label>
+                <input asp-for="State" class="form-control" />
+                <span asp-validation-for="State"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">PIN Code</label>
+                <input asp-for="PinCode" class="form-control" />
+                <span asp-validation-for="PinCode"
+                      class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                Save Customer
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary ms-2">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,189 @@
+
+@model InsureHub.Models.Claim
+
+@{
+    ViewData["Title"] = "Claim Details";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+
+    var badgeColor = Model.Status switch
+    {
+        "Approved" => "bg-success",
+        "Rejected" => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
+
+<h1 class="dashboard-title">Claim Details</h1>
+
+<p class="text-muted">
+    Review insurance claim information.
+</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="dashboard-panel">
+
+    <div class="stat-icon icon-blue">
+        <i class="bi bi-clipboard-check"></i>
+    </div>
+
+    <h4 class="text-break">@Model.ClaimNumber</h4>
+
+    <span class="badge @badgeColor">
+        @Model.Status
+    </span>
+
+    <hr />
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <label class="text-muted">Customer Name</label>
+            <h5>@Model.Policy.Customer.FullName</h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Insurance Plan</label>
+            <h5>@Model.Policy.InsurancePlan.PlanName</h5>
+        </div>
+
+        <div class="col-12">
+            <label class="text-muted">Policy Number</label>
+            <p class="text-break">
+                @Model.Policy.PolicyNumber
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Policy Coverage</label>
+            <h5>
+                ₹@Model.Policy.CoverageAmount.ToString("N2", culture)
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Claim Amount</label>
+            <h5 class="text-primary">
+                ₹@Model.ClaimAmount.ToString("N2", culture)
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Incident Date</label>
+            <h5>
+                @Model.IncidentDate.ToString("dd MMM yyyy")
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Claim Date (UTC)</label>
+            <h5>
+                @Model.ClaimDate.ToString("dd MMM yyyy")
+            </h5>
+        </div>
+
+        <div class="col-12">
+            <label class="text-muted">Description</label>
+            <p>@Model.Description</p>
+        </div>
+
+        @if (Model.Status != "Pending")
+        {
+            <div class="col-12">
+                <label class="text-muted">Review Remarks</label>
+                <p>@Model.Remarks</p>
+            </div>
+
+            <div class="col-12">
+                <label class="text-muted">
+                    Reviewed At (UTC)
+                </label>
+                <p>
+                    @Model.ReviewedAt?.ToString("dd MMM yyyy HH:mm")
+                </p>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@if (Model.Status == "Pending" && User.IsInRole("Admin"))
+{
+    <div class="dashboard-panel">
+
+        <h3 class="panel-title">Review Claim</h3>
+
+        <form asp-action="Review"
+              asp-route-id="@Model.ClaimId"
+              method="post">
+
+            <div class="mb-3">
+
+                <label for="remarks" class="form-label">
+                    Review Remarks
+                </label>
+
+                <textarea name="remarks"
+                          id="remarks"
+                          class="form-control"
+                          rows="4"
+                          maxlength="500"
+                          required
+                          placeholder="Enter reason for approval or rejection...">
+                </textarea>
+
+            </div>
+
+            <button type="submit"
+                    name="decision"
+                    value="Approved"
+                    class="btn btn-success"
+                    onclick="return confirm('Approve this claim?');">
+
+                <i class="bi bi-check-circle"></i>
+                Approve Claim
+
+            </button>
+
+            <button type="submit"
+                    name="decision"
+                    value="Rejected"
+                    class="btn btn-danger ms-2"
+                    onclick="return confirm('Reject this claim?');">
+
+                <i class="bi bi-x-circle"></i>
+                Reject Claim
+
+            </button>
+
+        </form>
+
+    </div>
+}
+
+<div class="mt-4">
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Back to Claims
+
+    </a>
+
+</div>

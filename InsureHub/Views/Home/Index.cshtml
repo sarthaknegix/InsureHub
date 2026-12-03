@@ -1,0 +1,525 @@
+﻿
+@model InsureHub.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<!-- Welcome Banner -->
+
+<div class="customer-welcome">
+
+    <h1>Welcome back, @Model.UserName!</h1>
+
+    <p>
+        Here is what is happening with your
+        insurance business.
+    </p>
+
+    <small class="d-block mt-3">
+        <i class="bi bi-calendar3"></i>
+        @DateTime.Today.ToString("dddd, dd MMMM yyyy")
+    </small>
+
+</div>
+
+<!-- Statistics -->
+
+<div class="row g-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-blue">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <p class="stat-label">Total Customers</p>
+
+            <h2 class="stat-value">
+                @Model.TotalCustomers
+            </h2>
+
+            <small class="text-success">
+                @Model.ActiveCustomers active customers
+            </small>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-green">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <p class="stat-label">Active Policies</p>
+
+            <h2 class="stat-value">
+                @Model.ActivePolicies
+            </h2>
+
+            <small class="text-muted">
+                Currently in force
+            </small>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-orange">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <p class="stat-label">Pending Claims</p>
+
+            <h2 class="stat-value">
+                @Model.PendingClaims
+            </h2>
+
+            <small class="text-warning">
+                Awaiting review
+            </small>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-purple">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+
+            <p class="stat-label">Premium Collected</p>
+
+            <h2 class="stat-value">
+                ₹@Model.TotalPremium.ToString("N2", culture)
+            </h2>
+
+            <small class="text-muted">
+                Total recorded payments
+            </small>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Charts -->
+
+<div class="row g-4 mt-1">
+
+    <div class="col-xl-8">
+
+        <div class="dashboard-panel report-panel">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <h3 class="panel-title">
+                    Monthly Premium Collection
+                </h3>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Report"
+                       asp-action="Index"
+                       class="btn btn-sm btn-outline-primary mb-3">
+
+                        View Reports
+
+                    </a>
+                }
+
+            </div>
+
+            <div class="chart-container">
+                <canvas id="dashboardRevenueChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-4">
+
+        <div class="dashboard-panel report-panel">
+
+            <h3 class="panel-title">Claim Overview</h3>
+
+            @if (Model.PendingClaims +
+                 Model.ApprovedClaims +
+                 Model.RejectedClaims == 0)
+            {
+                <p class="text-muted text-center py-5">
+                    No claims available.
+                </p>
+            }
+            else
+            {
+                <div class="chart-container">
+                    <canvas id="dashboardClaimChart"></canvas>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Quick Actions -->
+
+<div class="dashboard-panel">
+
+    <h3 class="panel-title">Quick Actions</h3>
+
+    <div class="row g-3">
+
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="Customer"
+               asp-action="Create"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-person-plus"></i>
+                Add Customer
+
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="Policy"
+               asp-action="Create"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-file-earmark-plus"></i>
+                Create Policy
+
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="Claim"
+               asp-action="Create"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-clipboard-plus"></i>
+                Submit Claim
+
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a asp-controller="Payment"
+               asp-action="Create"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-wallet2"></i>
+                Record Payment
+
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Activity and Expirations -->
+
+<div class="row g-4 mt-1">
+
+    <div class="col-xl-7">
+
+        <div class="dashboard-panel report-panel">
+
+            <h3 class="panel-title">Recent Activity</h3>
+
+            @foreach (var activity in Model.RecentActivities)
+            {
+                <a asp-controller="@activity.Controller"
+                   asp-action="@activity.Action"
+                   asp-route-id="@activity.RecordId"
+                   class="activity-item">
+
+                    <div class="stat-icon @activity.Color mb-0">
+
+                        <i class="bi @activity.Icon"></i>
+
+                    </div>
+
+                    <div class="activity-content">
+
+                        <strong>@activity.Title</strong>
+
+                        <p class="text-muted mb-1">
+                            @activity.Description
+                        </p>
+
+                        <small class="text-muted">
+                            @activity.ActivityDate.ToString(
+                                "dd MMM yyyy, HH:mm") UTC
+                        </small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right text-muted"></i>
+
+                </a>
+            }
+
+            @if (!Model.RecentActivities.Any())
+            {
+                <div class="text-center text-muted py-5">
+
+                    <i class="bi bi-inbox fs-1"></i>
+
+                    <p class="mt-3">
+                        No recent activity available.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-5">
+
+        <div class="dashboard-panel report-panel">
+
+            <h3 class="panel-title">
+                Upcoming Policy Expirations
+            </h3>
+
+            <p class="text-muted">
+                Policies expiring within the next 30 days.
+            </p>
+
+            @foreach (var policy in Model.ExpiringPolicies)
+            {
+                var daysRemaining =
+                    (policy.EndDate.Date -
+                     DateTime.Today).Days;
+
+                <div class="expiry-item">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center gap-2">
+
+                        <strong>
+                            @policy.InsurancePlan.PlanName
+                        </strong>
+
+                        <span class="badge @(daysRemaining <= 7
+                            ? "bg-danger"
+                            : "bg-warning text-dark")">
+
+                            @daysRemaining days
+
+                        </span>
+
+                    </div>
+
+                    <p class="text-muted mb-1">
+                        @policy.Customer.FullName
+                    </p>
+
+                    <small class="text-muted">
+
+                        Expires:
+                        @policy.EndDate.ToString("dd MMM yyyy")
+
+                    </small>
+
+                    <div class="mt-2">
+
+                        <a asp-controller="Policy"
+                           asp-action="Details"
+                           asp-route-id="@policy.PolicyId"
+                           class="btn btn-sm btn-outline-primary">
+
+                            View Policy
+
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+            @if (!Model.ExpiringPolicies.Any())
+            {
+                <div class="text-center py-5">
+
+                    <i class="bi bi-shield-check
+                              text-success fs-1"></i>
+
+                    <p class="text-muted mt-3">
+
+                        No active policies are expiring
+                        within the next 30 days.
+
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script>
+
+        const months = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.MonthLabels));
+
+        const revenue = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.MonthlyRevenue));
+
+        const isDark =
+            document.documentElement.getAttribute(
+                "data-bs-theme") === "dark";
+
+        const textColor =
+            isDark ? "#cbd5e1" : "#64748b";
+
+        const gridColor =
+            isDark ? "#334155" : "#e2e8f0";
+
+        const currency = new Intl.NumberFormat(
+            "en-IN", {
+                style: "currency",
+                currency: "INR",
+                maximumFractionDigits: 0
+            });
+
+        const revenueCanvas =
+            document.getElementById(
+                "dashboardRevenueChart");
+
+        if (typeof Chart !== "undefined") {
+
+            Chart.defaults.color = textColor;
+
+            new Chart(revenueCanvas, {
+
+                type: "bar",
+
+                data: {
+                    labels: months,
+
+                    datasets: [{
+                        label: "Premium Collected",
+                        data: revenue,
+                        backgroundColor: "#2563eb",
+                        borderRadius: 6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: context =>
+                                    currency.format(context.raw)
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            grid: {
+                                color: gridColor
+                            },
+
+                            ticks: {
+                                callback: value =>
+                                    currency.format(value)
+                            }
+                        }
+                    }
+                }
+            });
+
+            const claimCanvas =
+                document.getElementById(
+                    "dashboardClaimChart");
+
+            if (claimCanvas) {
+
+                new Chart(claimCanvas, {
+
+                    type: "doughnut",
+
+                    data: {
+                        labels: [
+                            "Pending",
+                            "Approved",
+                            "Rejected"
+                        ],
+
+                        datasets: [{
+                            data: [
+                                @Model.PendingClaims,
+                                @Model.ApprovedClaims,
+                                @Model.RejectedClaims
+                            ],
+
+                            backgroundColor: [
+                                "#f59e0b",
+                                "#16a34a",
+                                "#dc2626"
+                            ],
+
+                            borderWidth: 0
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "65%",
+
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+    </script>
+}

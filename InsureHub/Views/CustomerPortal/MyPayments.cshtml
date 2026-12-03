@@ -1,0 +1,145 @@
+
+@model IEnumerable<InsureHub.Models.Payment>
+
+@{
+    ViewData["Title"] = "My Payments";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+
+    var totalPaid = Model
+        .Where(p => p.Status == "Paid")
+        .Sum(p => p.Amount);
+}
+
+<h1 class="dashboard-title">My Payments</h1>
+
+<p class="text-muted">
+    View your premium payment history and receipts.
+</p>
+
+<div class="row g-3">
+
+    <div class="col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-green">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <p class="stat-label">Total Premium Paid</p>
+
+            <h2 class="stat-value">
+                ₹@totalPaid.ToString("N2", culture)
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-blue">
+                <i class="bi bi-credit-card"></i>
+            </div>
+
+            <p class="stat-label">Total Transactions</p>
+
+            <h2 class="stat-value">
+                @Model.Count()
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="dashboard-panel">
+
+    <h3 class="panel-title">Payment History</h3>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Transaction</th>
+                    <th>Insurance Plan</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Date (UTC)</th>
+                    <th>Status</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var payment in Model)
+                {
+                    <tr>
+
+                        <td class="text-break">
+                            @payment.TransactionNumber
+                        </td>
+
+                        <td>
+                            @payment.Policy.InsurancePlan.PlanName
+                        </td>
+
+                        <td>
+                            ₹@payment.Amount.ToString("N2", culture)
+                        </td>
+
+                        <td>@payment.PaymentMethod</td>
+
+                        <td>
+                            @payment.PaymentDate.ToString("dd MMM yyyy")
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                @payment.Status
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <a asp-action="Receipt"
+                               asp-route-id="@payment.PaymentId"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-receipt"></i>
+                                Receipt
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-5">
+
+                            No payment records found.
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

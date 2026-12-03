@@ -1,0 +1,84 @@
+
+@model IEnumerable<InsureHub.Models.InsurancePlan>
+
+@{
+    ViewData["Title"] = "Insurance Plans";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<h1 class="dashboard-title">Explore Insurance Plans</h1>
+
+<p class="text-muted">
+    Discover available insurance products.
+</p>
+
+<div class="row g-4 mt-2">
+
+    @foreach (var plan in Model)
+    {
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <h4>@plan.PlanName</h4>
+
+                <p class="text-muted">
+                    @plan.InsuranceType
+                </p>
+
+                <p>@plan.Description</p>
+
+                <hr />
+
+                <p class="text-muted">
+                    Annual Premium Rate
+                </p>
+
+                <h2 class="text-primary">
+                    @plan.PremiumRate.ToString("0.##")%
+                </h2>
+
+                <hr />
+
+                <p class="text-muted mb-1">
+                    Minimum Coverage
+                </p>
+
+                <h6>
+                    ₹@plan.MinimumCoverage.ToString("N0", culture)
+                </h6>
+
+                <p class="text-muted mb-1 mt-3">
+                    Maximum Coverage
+                </p>
+
+                <h6>
+                    ₹@plan.MaximumCoverage.ToString("N0", culture)
+                </h6>
+
+                <div class="alert alert-info mt-3 mb-0">
+
+                    Contact your insurance agent
+                    to purchase this plan.
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">
+            No insurance plans are currently available.
+        </p>
+    }
+
+</div>

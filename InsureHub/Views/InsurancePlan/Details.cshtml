@@ -1,0 +1,103 @@
+
+@model InsureHub.Models.InsurancePlan
+
+@{
+    ViewData["Title"] = "Insurance Plan Details";
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<h1 class="dashboard-title">Insurance Plan Details</h1>
+
+<p class="text-muted">
+    View complete insurance product information.
+</p>
+
+<div class="dashboard-panel">
+
+    <div class="stat-icon icon-blue">
+        <i class="bi bi-shield-check"></i>
+    </div>
+
+    <h2>@Model.PlanName</h2>
+
+    <p class="text-muted">@Model.InsuranceType</p>
+
+    @if (Model.IsActive)
+    {
+        <span class="badge bg-success">Available</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary">Unavailable</span>
+    }
+
+    <hr />
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+
+            <label class="text-muted">Plan ID</label>
+
+            <h5>@Model.InsurancePlanId</h5>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Annual Premium Rate
+            </label>
+
+            <h5 class="text-primary">
+                @Model.PremiumRate.ToString("0.##")%
+            </h5>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Minimum Coverage
+            </label>
+
+            <h5>
+                ₹@Model.MinimumCoverage.ToString("N0", culture)
+            </h5>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Maximum Coverage
+            </label>
+
+            <h5>
+                ₹@Model.MaximumCoverage.ToString("N0", culture)
+            </h5>
+
+        </div>
+
+        <div class="col-12">
+
+            <label class="text-muted">Description</label>
+
+            <p>@Model.Description</p>
+
+        </div>
+
+    </div>
+
+    <hr />
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Back to Insurance Plans
+
+    </a>
+
+</div>

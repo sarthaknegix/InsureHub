@@ -1,0 +1,230 @@
+
+@model InsureHub.ViewModels.PaymentCreateViewModel
+
+@{
+    ViewData["Title"] = "Record Payment";
+}
+
+<h1 class="dashboard-title">Record Premium Payment</h1>
+
+<p class="text-muted">
+    Record a simulated insurance premium transaction.
+</p>
+
+<div class="dashboard-panel">
+
+    <form asp-action="Create" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="row g-4">
+
+            <div class="col-12">
+
+                <label asp-for="PolicyId"
+                       class="form-label">
+                    Select Insurance Policy
+                </label>
+
+                <select asp-for="PolicyId"
+                        asp-items="ViewBag.Policies"
+                        class="form-select"
+                        id="policySelect">
+
+                    <option value="">
+                        -- Select Policy --
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="PolicyId"
+                      class="text-danger"></span>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-primary mt-4">
+
+            <h5>Policy Payment Summary</h5>
+
+            <hr />
+
+            <p>
+                Total Policy Premium:
+                <strong id="totalPremium">₹0</strong>
+            </p>
+
+            <p>
+                Previously Paid:
+                <strong id="paidAmount">₹0</strong>
+            </p>
+
+            <p class="mb-0">
+                Outstanding Balance:
+                <strong id="balance">₹0</strong>
+            </p>
+
+        </div>
+
+        <div class="row g-4 mt-1">
+
+            <div class="col-md-6">
+
+                <label asp-for="Amount"
+                       class="form-label">
+                    Payment Amount (₹)
+                </label>
+
+                <input asp-for="Amount"
+                       type="number"
+                       step="0.01"
+                       min="0.01"
+                       id="paymentAmount"
+                       class="form-control" />
+
+                <span asp-validation-for="Amount"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="PaymentMethod"
+                       class="form-label">
+                    Payment Method
+                </label>
+
+                <select asp-for="PaymentMethod"
+                        class="form-select">
+
+                    <option value="">
+                        -- Select Method --
+                    </option>
+
+                    <option value="UPI">UPI</option>
+
+                    <option value="Card">Card</option>
+
+                    <option value="Cash">Cash</option>
+
+                    <option value="Bank Transfer">
+                        Bank Transfer
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="PaymentMethod"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-12">
+
+                <label asp-for="Remarks"
+                       class="form-label">
+                    Remarks (Optional)
+                </label>
+
+                <textarea asp-for="Remarks"
+                          rows="3"
+                          class="form-control">
+                </textarea>
+
+                <span asp-validation-for="Remarks"
+                      class="text-danger"></span>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-warning mt-4">
+
+            <i class="bi bi-info-circle"></i>
+
+            This is a demonstration payment.
+            No real money will be transferred.
+            Do not enter bank or card details.
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-success">
+
+            <i class="bi bi-check-circle"></i>
+            Record Payment
+
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary ms-2">
+
+            Cancel
+
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const policies = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.PolicyData));
+
+        const policySelect =
+            document.getElementById("policySelect");
+
+        const paymentAmount =
+            document.getElementById("paymentAmount");
+
+        function formatCurrency(amount) {
+
+            return new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR"
+            }).format(amount);
+
+        }
+
+        function updatePaymentSummary() {
+
+            const policy = policies.find(p =>
+                p.PolicyId === Number(policySelect.value));
+
+            document.getElementById(
+                "totalPremium").textContent =
+                formatCurrency(policy?.TotalPremium ?? 0);
+
+            document.getElementById(
+                "paidAmount").textContent =
+                formatCurrency(policy?.PaidAmount ?? 0);
+
+            document.getElementById(
+                "balance").textContent =
+                formatCurrency(policy?.Balance ?? 0);
+
+            if (policy) {
+
+                paymentAmount.max = policy.Balance;
+
+            } else {
+
+                paymentAmount.removeAttribute("max");
+
+            }
+        }
+
+        policySelect.addEventListener(
+            "change", updatePaymentSummary);
+
+        updatePaymentSummary();
+
+    </script>
+}

@@ -1,0 +1,104 @@
+
+@model InsureHub.Models.Policy
+
+@{
+    ViewData["Title"] = "Policy Details";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+
+    var status =
+        Model.Status == "Active" &&
+        Model.EndDate.Date <= DateTime.Today
+        ? "Expired"
+        : Model.Status;
+}
+
+<h1 class="dashboard-title">Policy Details</h1>
+
+<p class="text-muted">
+    Complete insurance policy information.
+</p>
+
+<div class="dashboard-panel">
+
+    <div class="stat-icon icon-blue">
+        <i class="bi bi-shield-check"></i>
+    </div>
+
+    <h4 class="text-break">@Model.PolicyNumber</h4>
+
+    <span class="badge bg-primary">
+        @status
+    </span>
+
+    <hr />
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <label class="text-muted">Customer Name</label>
+            <h5>@Model.Customer.FullName</h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Insurance Plan</label>
+            <h5>@Model.InsurancePlan.PlanName</h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Coverage Amount</label>
+            <h5>
+                ₹@Model.CoverageAmount.ToString("N2", culture)
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Annual Premium</label>
+            <h5 class="text-success">
+                ₹@Model.PremiumAmount.ToString("N2", culture)
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Duration</label>
+            <h5>@Model.DurationInYears Years</h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">
+                Total Estimated Premium
+            </label>
+
+            <h5>
+                ₹@((Model.PremiumAmount *
+                    Model.DurationInYears)
+                    .ToString("N2", culture))
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">Start Date</label>
+            <h5>@Model.StartDate.ToString("dd MMM yyyy")</h5>
+        </div>
+
+        <div class="col-md-6">
+            <label class="text-muted">
+                Expiry Date (Exclusive)
+            </label>
+            <h5>@Model.EndDate.ToString("dd MMM yyyy")</h5>
+        </div>
+
+    </div>
+
+    <hr />
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Back to Policies
+
+    </a>
+
+</div>

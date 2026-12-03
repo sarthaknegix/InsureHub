@@ -1,0 +1,218 @@
+
+@model IEnumerable<InsureHub.Models.Claim>
+
+@{
+    ViewData["Title"] = "Claims";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+        <h1 class="dashboard-title">Insurance Claims</h1>
+        <p class="text-muted mb-0">
+            Manage and review insurance claims.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        New Claim
+    </a>
+
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="row g-3">
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon icon-orange">
+                <i class="bi bi-clock"></i>
+            </div>
+            <p class="stat-label">Pending Claims</p>
+            <h2 class="stat-value">
+                @ViewBag.PendingClaims
+            </h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon icon-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <p class="stat-label">Approved Claims</p>
+            <h2 class="stat-value">
+                @ViewBag.ApprovedClaims
+            </h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon icon-purple">
+                <i class="bi bi-x-circle"></i>
+            </div>
+            <p class="stat-label">Rejected Claims</p>
+            <h2 class="stat-value">
+                @ViewBag.RejectedClaims
+            </h2>
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-panel">
+
+    <form asp-action="Index" method="get"
+          class="row g-2 mb-4">
+
+        <div class="col-md-6">
+            <input type="text"
+                   name="search"
+                   value="@ViewData["Search"]"
+                   class="form-control"
+                   placeholder="Search claim, policy or customer..." />
+        </div>
+
+        <div class="col-md-3">
+
+            <select name="status" class="form-select">
+
+                <option value="">All Statuses</option>
+
+                @foreach (var status in new[]
+                    { "Pending", "Approved", "Rejected" })
+                {
+                    <option value="@status"
+                        selected="@(ViewData["Status"]?.ToString() == status)">
+                        @status
+                    </option>
+                }
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Search
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+
+        </div>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Claim Number</th>
+                    <th>Customer</th>
+                    <th>Claim Amount</th>
+                    <th>Claim Date (UTC)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var claim in Model)
+                {
+                    var badgeColor = claim.Status switch
+                    {
+                        "Approved" => "bg-success",
+                        "Rejected" => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+
+                        <td class="text-break">
+                            @claim.ClaimNumber
+                        </td>
+
+                        <td>
+                            @claim.Policy.Customer.FullName
+                        </td>
+
+                        <td>
+                            ₹@claim.ClaimAmount.ToString("N2", culture)
+                        </td>
+
+                        <td>
+                            @claim.ClaimDate.ToString("dd MMM yyyy")
+                        </td>
+
+                        <td>
+                            <span class="badge @badgeColor">
+                                @claim.Status
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <a asp-action="Details"
+                               asp-route-id="@claim.ClaimId"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-eye"></i>
+                                View
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-inbox fs-1"></i>
+
+                            <p class="mt-3">
+                                No claims found.
+                            </p>
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

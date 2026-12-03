@@ -1,0 +1,194 @@
+
+@model InsureHub.ViewModels.CustomerDashboardViewModel
+
+@{
+    ViewData["Title"] = "My Dashboard";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<div class="customer-welcome">
+
+    <h1>Welcome, @Model.CustomerName!</h1>
+
+    <p>
+        Manage your insurance coverage,
+        claims and payments in one place.
+    </p>
+
+</div>
+
+<div class="row g-4 mt-1">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-blue">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <p class="stat-label">My Policies</p>
+
+            <h2 class="stat-value">
+                @Model.TotalPolicies
+            </h2>
+
+            <small class="text-success">
+                @Model.ActivePolicies active
+            </small>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-orange">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <p class="stat-label">My Claims</p>
+
+            <h2 class="stat-value">
+                @Model.TotalClaims
+            </h2>
+
+            <small class="text-warning">
+                @Model.PendingClaims pending
+            </small>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-green">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <p class="stat-label">Premium Paid</p>
+
+            <h2 class="stat-value">
+                ₹@Model.TotalPaid.ToString("N2", culture)
+            </h2>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-purple">
+                <i class="bi bi-clock"></i>
+            </div>
+
+            <p class="stat-label">Outstanding Premium</p>
+
+            <h2 class="stat-value">
+                ₹@Model.OutstandingBalance.ToString("N2", culture)
+            </h2>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-panel">
+
+    <h3 class="panel-title">Quick Actions</h3>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <a asp-action="MyPolicies"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-shield-check"></i>
+                View My Policies
+
+            </a>
+        </div>
+
+        <div class="col-md-6">
+            <a asp-action="SubmitClaim"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-clipboard-plus"></i>
+                Submit a Claim
+
+            </a>
+        </div>
+
+        <div class="col-md-6">
+            <a asp-action="MyPayments"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-wallet2"></i>
+                Payment History
+
+            </a>
+        </div>
+
+        <div class="col-md-6">
+            <a asp-action="Plans"
+               class="quick-action text-decoration-none">
+
+                <i class="bi bi-file-earmark-text"></i>
+                Browse Insurance Plans
+
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="dashboard-panel">
+
+    <h3 class="panel-title">Premium Summary</h3>
+
+    <p>
+        Total Estimated Premium:
+        <strong>
+            ₹@Model.TotalPremium.ToString("N2", culture)
+        </strong>
+    </p>
+
+    <p>
+        Amount Paid:
+        <strong class="text-success">
+            ₹@Model.TotalPaid.ToString("N2", culture)
+        </strong>
+    </p>
+
+    <p>
+        Remaining Balance:
+        <strong class="text-danger">
+            ₹@Model.OutstandingBalance.ToString("N2", culture)
+        </strong>
+    </p>
+
+    @{
+        var percentage = Model.TotalPremium > 0
+            ? Math.Clamp(
+                Model.TotalPaid / Model.TotalPremium * 100,
+                0, 100)
+            : 0;
+    }
+
+    <div class="progress" style="height: 18px;">
+
+        <div class="progress-bar bg-success"
+             style="width: @(percentage.ToString(
+                 "0.##",
+                 System.Globalization.CultureInfo.InvariantCulture))%">
+
+            @percentage.ToString("0")%
+
+        </div>
+
+    </div>
+
+</div>

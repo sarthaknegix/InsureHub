@@ -1,0 +1,561 @@
+
+@model InsureHub.ViewModels.ReportViewModel
+
+@{
+    ViewData["Title"] = "Reports and Analytics";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+
+        <h1 class="dashboard-title">
+            Reports & Analytics
+        </h1>
+
+        <p class="text-muted mb-0">
+            Monitor insurance business performance.
+        </p>
+
+    </div>
+
+    <div class="d-flex gap-2 d-print-none">
+
+        <a asp-action="ExportCsv"
+           asp-route-fromDate="@Model.FromDate.ToString("yyyy-MM-dd")"
+           asp-route-toDate="@Model.ToDate.ToString("yyyy-MM-dd")"
+           class="btn btn-success">
+
+            <i class="bi bi-download"></i>
+            Export CSV
+
+        </a>
+
+        <button type="button"
+                onclick="window.print()"
+                class="btn btn-outline-primary">
+
+            <i class="bi bi-printer"></i>
+            Print
+
+        </button>
+
+    </div>
+
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<!-- Date Filter -->
+
+<div class="dashboard-panel mt-0 mb-4 d-print-none">
+
+    <form asp-action="Index"
+          method="get"
+          class="row g-3 align-items-end">
+
+        <div class="col-md-4">
+
+            <label class="form-label">From Date (UTC)</label>
+
+            <input type="date"
+                   name="fromDate"
+                   value="@Model.FromDate.ToString("yyyy-MM-dd")"
+                   class="form-control"
+                   required />
+
+        </div>
+
+        <div class="col-md-4">
+
+            <label class="form-label">To Date (UTC)</label>
+
+            <input type="date"
+                   name="toDate"
+                   value="@Model.ToDate.ToString("yyyy-MM-dd")"
+                   max="@DateTime.UtcNow.ToString("yyyy-MM-dd")"
+                   class="form-control"
+                   required />
+
+        </div>
+
+        <div class="col-md-4 d-flex gap-2">
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                <i class="bi bi-funnel"></i>
+                Apply Filter
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                Reset
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<p class="text-muted">
+
+    Report period (UTC):
+    @Model.FromDate.ToString("dd MMM yyyy")
+    -
+    @Model.ToDate.ToString("dd MMM yyyy")
+
+</p>
+
+<!-- Financial Statistics -->
+
+<div class="row g-4">
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-green">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <p class="stat-label">Premium Collected</p>
+
+            <h2 class="stat-value">
+                ₹@Model.TotalRevenue.ToString("N2", culture)
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-blue">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <p class="stat-label">New Policy Coverage</p>
+
+            <h2 class="stat-value">
+                ₹@Model.TotalCoverage.ToString("N2", culture)
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-orange">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <p class="stat-label">Approved Claim Amount</p>
+
+            <h2 class="stat-value">
+                ₹@Model.ApprovedClaimAmount.ToString("N2", culture)
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-purple">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+
+            <p class="stat-label">Claim Approval Rate</p>
+
+            <h2 class="stat-value">
+                @Model.ClaimApprovalRate.ToString("0.##")%
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Operational Statistics -->
+
+<div class="row g-3 mt-2">
+
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+
+            <p class="stat-label">New Customers</p>
+
+            <h3>@Model.TotalCustomers</h3>
+
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+
+            <p class="stat-label">New Policies</p>
+
+            <h3>@Model.TotalPolicies</h3>
+
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+
+            <p class="stat-label">Submitted Claims</p>
+
+            <h3>@Model.TotalClaims</h3>
+
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+
+            <p class="stat-label">Transactions</p>
+
+            <h3>@Model.TotalTransactions</h3>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Charts -->
+
+<div class="row g-4 mt-1">
+
+    <div class="col-xl-6">
+
+        <div class="dashboard-panel report-panel">
+
+            <h3 class="panel-title">
+                Monthly Premium Collection
+            </h3>
+
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-6">
+
+        <div class="dashboard-panel report-panel">
+
+            <h3 class="panel-title">
+                Insurance Policy Distribution
+            </h3>
+
+            @if (Model.TotalPolicies == 0)
+            {
+                <p class="text-muted text-center py-5">
+                    No policies in this period.
+                </p>
+            }
+            else
+            {
+                <div class="chart-container">
+                    <canvas id="policyChart"></canvas>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-6">
+
+        <div class="dashboard-panel report-panel">
+
+            <h3 class="panel-title">
+                Claim Status Statistics
+            </h3>
+
+            <div class="chart-container">
+                <canvas id="claimChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-6">
+
+        <div class="dashboard-panel report-panel">
+
+            <h3 class="panel-title">
+                Monthly Customer Registrations
+            </h3>
+
+            <div class="chart-container">
+                <canvas id="customerChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="alert alert-light mt-4">
+
+    <i class="bi bi-info-circle"></i>
+
+    Reports use demonstration insurance records.
+    Claim statistics reflect the current status of
+    claims submitted during the selected period.
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script>
+
+        const months = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.MonthLabels));
+
+        const revenue = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.MonthlyRevenue));
+
+        const customers = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.MonthlyCustomers));
+
+        const policyLabels = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.PolicyLabels));
+
+        const policyCounts = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.PolicyCounts));
+
+        const claimLabels = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.ClaimLabels));
+
+        const claimCounts = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.ClaimCounts));
+
+        const currency = new Intl.NumberFormat(
+            "en-IN",
+            {
+                style: "currency",
+                currency: "INR"
+            });
+
+        // Monthly revenue chart
+
+        new Chart(
+            document.getElementById("revenueChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: months,
+
+                    datasets: [{
+                        label: "Premium Collected",
+                        data: revenue,
+                        backgroundColor: "#2563eb",
+                        borderRadius: 6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: context =>
+                                    currency.format(context.raw)
+                            }
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                callback: value =>
+                                    currency.format(value)
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        // Policy distribution chart
+
+        const policyCanvas =
+            document.getElementById("policyChart");
+
+        if (policyCanvas) {
+
+            new Chart(policyCanvas, {
+
+                type: "doughnut",
+
+                data: {
+                    labels: policyLabels,
+
+                    datasets: [{
+                        data: policyCounts,
+
+                        backgroundColor: [
+                            "#2563eb",
+                            "#16a34a",
+                            "#f59e0b",
+                            "#7c3aed"
+                        ],
+
+                        borderWidth: 3,
+                        borderColor: "#ffffff"
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            });
+        }
+
+        // Claims chart
+
+        new Chart(
+            document.getElementById("claimChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: claimLabels,
+
+                    datasets: [{
+                        label: "Claims",
+                        data: claimCounts,
+
+                        backgroundColor: [
+                            "#f59e0b",
+                            "#16a34a",
+                            "#dc2626"
+                        ],
+
+                        borderRadius: 6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        // Customer registration chart
+
+        new Chart(
+            document.getElementById("customerChart"),
+            {
+                type: "line",
+
+                data: {
+                    labels: months,
+
+                    datasets: [{
+                        label: "New Customers",
+                        data: customers,
+                        borderColor: "#16a34a",
+
+                        backgroundColor:
+                            "rgba(22, 163, 74, 0.12)",
+
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+    </script>
+}

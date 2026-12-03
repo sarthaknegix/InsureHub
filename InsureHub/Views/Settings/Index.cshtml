@@ -1,0 +1,235 @@
+
+@model InsureHub.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<h1 class="dashboard-title">Account Settings</h1>
+
+<p class="dashboard-subtitle">
+    Manage your profile, security and preferences.
+</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="dashboard-panel">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+
+        <div class="profile-avatar">
+            <i class="bi bi-person-circle"></i>
+        </div>
+
+        <div>
+
+            <h3 class="mb-1">@Model.FullName</h3>
+
+            <p class="text-muted mb-2">
+                @Model.Email
+            </p>
+
+            <span class="badge bg-primary">
+                @Model.Role
+            </span>
+
+        </div>
+
+    </div>
+
+    <hr />
+
+    <h5 class="mb-4">Personal Information</h5>
+
+    <form asp-action="UpdateProfile" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+
+                <label asp-for="FullName"
+                       class="form-label"></label>
+
+                <input asp-for="FullName"
+                       class="form-control" />
+
+                <span asp-validation-for="FullName"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Email Address
+                </label>
+
+                <input value="@Model.Email"
+                       class="form-control"
+                       readonly />
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Account Role
+                </label>
+
+                <input value="@Model.Role"
+                       class="form-control"
+                       readonly />
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Member Since (UTC)
+                </label>
+
+                <input value="@Model.CreatedAt.ToString("dd MMM yyyy")"
+                       class="form-control"
+                       readonly />
+
+            </div>
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary mt-4">
+
+            <i class="bi bi-check-circle"></i>
+            Save Changes
+
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Account Security -->
+
+<div class="dashboard-panel">
+
+    <div class="d-flex align-items-center
+                justify-content-between flex-wrap gap-3">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="stat-icon icon-green mb-0">
+                <i class="bi bi-lock"></i>
+            </div>
+
+            <div>
+
+                <h5>Password & Security</h5>
+
+                <p class="text-muted mb-0">
+                    Keep your account protected.
+                </p>
+
+            </div>
+
+        </div>
+
+        <a asp-action="ChangePassword"
+           class="btn btn-outline-primary">
+
+            Change Password
+
+        </a>
+
+    </div>
+
+</div>
+
+<!-- Appearance -->
+
+<div class="dashboard-panel">
+
+    <h3 class="panel-title">Appearance</h3>
+
+    <p class="text-muted">
+        Choose your preferred dashboard theme.
+    </p>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+
+            <button type="button"
+                    class="theme-option"
+                    data-theme-choice="light">
+
+                <i class="bi bi-sun fs-3"></i>
+
+                <strong>Light Mode</strong>
+
+                <small>Bright and clean interface</small>
+
+            </button>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <button type="button"
+                    class="theme-option"
+                    data-theme-choice="dark">
+
+                <i class="bi bi-moon-stars fs-3"></i>
+
+                <strong>Dark Mode</strong>
+
+                <small>Low-light interface</small>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Application Information -->
+
+<div class="dashboard-panel">
+
+    <h3 class="panel-title">About InsureHub</h3>
+
+    <p>
+        <strong>Application:</strong>
+        InsureHub Insurance Management System
+    </p>
+
+    <p>
+        <strong>Version:</strong> 1.0.0
+    </p>
+
+    <p>
+        <strong>Framework:</strong> ASP.NET Core MVC 10
+    </p>
+
+    <p>
+        <strong>Database:</strong> Microsoft SQL Server
+    </p>
+
+    <p class="mb-0">
+        <strong>Environment:</strong>
+        Educational Demonstration
+    </p>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

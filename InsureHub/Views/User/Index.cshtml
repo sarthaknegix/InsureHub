@@ -1,0 +1,193 @@
+
+@model IEnumerable<InsureHub.ViewModels.UserListViewModel>
+
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+        <h1 class="dashboard-title">
+            User Management
+        </h1>
+
+        <p class="text-muted mb-0">
+            Manage accounts and access permissions.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i>
+        Create User
+    </a>
+
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="row g-3">
+
+    <div class="col-md-4">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-blue">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <p class="stat-label">Administrators</p>
+
+            <h2 class="stat-value">
+                @ViewBag.AdminCount
+            </h2>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-green">
+                <i class="bi bi-briefcase"></i>
+            </div>
+
+            <p class="stat-label">Agents</p>
+
+            <h2 class="stat-value">
+                @ViewBag.AgentCount
+            </h2>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+
+            <div class="stat-icon icon-purple">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <p class="stat-label">Customer Accounts</p>
+
+            <h2 class="stat-value">
+                @ViewBag.CustomerCount
+            </h2>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-panel">
+
+    <form asp-action="Index"
+          method="get"
+          class="mb-4">
+
+        <div class="input-group">
+
+            <input type="text"
+                   name="search"
+                   value="@ViewData["Search"]"
+                   class="form-control"
+                   placeholder="Search name or email..." />
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Search
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+
+        </div>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created On (UTC)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var user in Model)
+                {
+                    var roleColor = user.Role switch
+                    {
+                        "Admin" => "bg-primary",
+                        "Agent" => "bg-success",
+                        "Customer" => "bg-info text-dark",
+                        _ => "bg-secondary"
+                    };
+
+                    <tr>
+
+                        <td>@user.FullName</td>
+
+                        <td>@user.Email</td>
+
+                        <td>
+                            <span class="badge @roleColor">
+                                @user.Role
+                            </span>
+                        </td>
+
+                        <td>
+                            @user.CreatedAt.ToString("dd MMM yyyy")
+                        </td>
+
+                        <td>
+
+                            @if (user.IsLocked)
+                            {
+                                <span class="badge bg-danger">
+                                    Locked
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Active
+                                </span>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted py-5">
+                            No users found.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

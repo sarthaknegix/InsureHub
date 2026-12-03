@@ -1,0 +1,277 @@
+
+@model InsureHub.ViewModels.PolicyCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Policy";
+}
+
+<h1 class="dashboard-title">Create Insurance Policy</h1>
+
+<p class="text-muted">
+    Register a new insurance policy for a customer.
+</p>
+
+<div class="dashboard-panel">
+
+    <form asp-action="Create" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+
+                <label asp-for="CustomerId"
+                       class="form-label">
+                    Select Customer
+                </label>
+
+                <select asp-for="CustomerId"
+                        asp-items="ViewBag.Customers"
+                        class="form-select">
+
+                    <option value="">
+                        -- Select Customer --
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="CustomerId"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="InsurancePlanId"
+                       class="form-label">
+                    Insurance Plan
+                </label>
+
+                <select asp-for="InsurancePlanId"
+                        asp-items="ViewBag.Plans"
+                        class="form-select"
+                        id="planSelect">
+
+                    <option value="">
+                        -- Select Insurance Plan --
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="InsurancePlanId"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="CoverageAmount"
+                       class="form-label">
+                    Coverage Amount (₹)
+                </label>
+
+                <input asp-for="CoverageAmount"
+                       type="number"
+                       step="0.01"
+                       class="form-control"
+                       id="coverageAmount" />
+
+                <small id="coverageRange"
+                       class="text-muted"></small>
+
+                <span asp-validation-for="CoverageAmount"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="DurationInYears"
+                       class="form-label">
+                    Duration (Years)
+                </label>
+
+                <input asp-for="DurationInYears"
+                       type="number"
+                       min="1"
+                       max="30"
+                       class="form-control"
+                       id="duration" />
+
+                <span asp-validation-for="DurationInYears"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="StartDate"
+                       class="form-label">
+                    Policy Start Date
+                </label>
+
+                <input asp-for="StartDate"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="StartDate"
+                      class="text-danger"></span>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-primary mt-4">
+
+            <h5>
+                <i class="bi bi-calculator"></i>
+                Premium Calculation
+            </h5>
+
+            <hr />
+
+            <p>
+                Annual Premium Rate:
+                <strong id="premiumRate">0%</strong>
+            </p>
+
+            <p>
+                Annual Premium:
+                <strong id="annualPremium">₹0</strong>
+            </p>
+
+            <p>
+                Monthly Equivalent:
+                <strong id="monthlyPremium">₹0</strong>
+            </p>
+
+            <p class="mb-0">
+                Total Estimated Premium:
+                <strong id="totalPremium">₹0</strong>
+            </p>
+
+            <small>
+                Demonstration estimate only.
+            </small>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+
+            <i class="bi bi-check-circle"></i>
+            Create Policy
+
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary ms-2">
+
+            Cancel
+
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const plans = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.PlanData));
+
+        const planSelect =
+            document.getElementById("planSelect");
+
+        const coverageInput =
+            document.getElementById("coverageAmount");
+
+        const durationInput =
+            document.getElementById("duration");
+
+        function formatCurrency(amount) {
+
+            return new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR"
+            }).format(amount);
+
+        }
+
+        function calculatePremium() {
+
+            const plan = plans.find(p =>
+                p.InsurancePlanId ===
+                Number(planSelect.value));
+
+            const coverage =
+                Number(coverageInput.value);
+
+            const duration =
+                Number(durationInput.value);
+
+            let rate = 0;
+            let annual = 0;
+            let total = 0;
+
+            const range =
+                document.getElementById("coverageRange");
+
+            range.textContent = "";
+
+            if (plan) {
+
+                rate = plan.PremiumRate;
+
+                range.textContent =
+                    "Allowed coverage: " +
+                    formatCurrency(plan.MinimumCoverage) +
+                    " - " +
+                    formatCurrency(plan.MaximumCoverage);
+
+                if (coverage >= plan.MinimumCoverage &&
+                    coverage <= plan.MaximumCoverage &&
+                    duration >= 1 && duration <= 30) {
+
+                    annual = coverage * rate / 100;
+                    total = annual * duration;
+
+                }
+            }
+
+            document.getElementById(
+                "premiumRate").textContent = rate + "%";
+
+            document.getElementById(
+                "annualPremium").textContent =
+                    formatCurrency(annual);
+
+            document.getElementById(
+                "monthlyPremium").textContent =
+                    formatCurrency(annual / 12);
+
+            document.getElementById(
+                "totalPremium").textContent =
+                    formatCurrency(total);
+
+        }
+
+        planSelect.addEventListener(
+            "change", calculatePremium);
+
+        coverageInput.addEventListener(
+            "input", calculatePremium);
+
+        durationInput.addEventListener(
+            "input", calculatePremium);
+
+        calculatePremium();
+
+    </script>
+}

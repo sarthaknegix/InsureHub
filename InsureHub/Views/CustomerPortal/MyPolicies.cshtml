@@ -1,0 +1,109 @@
+
+@model IEnumerable<InsureHub.Models.Policy>
+
+@{
+    ViewData["Title"] = "My Policies";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<h1 class="dashboard-title">My Insurance Policies</h1>
+
+<p class="text-muted">
+    View and manage your insurance coverage.
+</p>
+
+<div class="row g-4 mt-2">
+
+    @foreach (var policy in Model)
+    {
+        var status =
+            policy.Status == "Active" &&
+            policy.EndDate.Date <= DateTime.Today
+            ? "Expired"
+            : policy.Status;
+
+        var badgeColor = status switch
+        {
+            "Active" => "bg-success",
+            "Pending" => "bg-warning text-dark",
+            "Expired" => "bg-danger",
+            _ => "bg-secondary"
+        };
+
+        <div class="col-xl-4 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <h4>@policy.InsurancePlan.PlanName</h4>
+
+                <span class="badge @badgeColor">
+                    @status
+                </span>
+
+                <p class="text-muted text-break mt-3">
+                    @policy.PolicyNumber
+                </p>
+
+                <hr />
+
+                <p class="text-muted mb-1">
+                    Coverage Amount
+                </p>
+
+                <h4>
+                    ₹@policy.CoverageAmount.ToString("N2", culture)
+                </h4>
+
+                <p class="text-muted mb-1 mt-3">
+                    Annual Premium
+                </p>
+
+                <h5 class="text-success">
+                    ₹@policy.PremiumAmount.ToString("N2", culture)
+                </h5>
+
+                <hr />
+
+                <p>
+                    Start Date:
+                    @policy.StartDate.ToString("dd MMM yyyy")
+                </p>
+
+                <p>
+                    Expiry Date:
+                    @policy.EndDate.ToString("dd MMM yyyy")
+                </p>
+
+                <a asp-action="PolicyDetails"
+                   asp-route-id="@policy.PolicyId"
+                   class="btn btn-outline-primary w-100">
+
+                    View Details
+
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="dashboard-panel text-center py-5">
+
+            <i class="bi bi-shield fs-1 text-muted"></i>
+
+            <p class="text-muted mt-3">
+                You do not have any insurance policies.
+            </p>
+
+        </div>
+    }
+
+</div>

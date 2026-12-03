@@ -1,0 +1,178 @@
+
+@model InsureHub.Models.Payment
+
+@{
+    ViewData["Title"] = "Payment Receipt";
+
+    var culture =
+        new System.Globalization.CultureInfo("en-IN");
+}
+
+<div class="d-print-none">
+
+    <h1 class="dashboard-title">Payment Receipt</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+</div>
+
+<div class="dashboard-panel receipt-container">
+
+    <div class="text-center mb-4">
+
+        <i class="bi bi-shield-check
+                  text-primary display-4"></i>
+
+        <h2 class="fw-bold mt-2">InsureHub</h2>
+
+        <p class="text-muted">
+            Insurance Management System
+        </p>
+
+        <h4>Premium Payment Receipt</h4>
+
+        <span class="badge bg-success">
+            @Model.Status
+        </span>
+
+        <p class="text-muted mt-2">
+            DEMONSTRATION RECEIPT
+        </p>
+
+    </div>
+
+    <hr />
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Transaction Number
+            </label>
+
+            <p class="fw-bold text-break">
+                @Model.TransactionNumber
+            </p>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Payment Date (UTC)
+            </label>
+
+            <p>
+                @Model.PaymentDate.ToString("dd MMM yyyy HH:mm")
+            </p>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Customer Name
+            </label>
+
+            <p>@Model.Policy.Customer.FullName</p>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Insurance Plan
+            </label>
+
+            <p>@Model.Policy.InsurancePlan.PlanName</p>
+
+        </div>
+
+        <div class="col-12">
+
+            <label class="text-muted">
+                Policy Number
+            </label>
+
+            <p class="text-break">
+                @Model.Policy.PolicyNumber
+            </p>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Payment Method
+            </label>
+
+            <p>@Model.PaymentMethod</p>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label class="text-muted">
+                Payment Status
+            </label>
+
+            <p>@Model.Status</p>
+
+        </div>
+
+        <div class="col-12">
+
+            <label class="text-muted">Remarks</label>
+
+            <p>@(Model.Remarks ?? "N/A")</p>
+
+        </div>
+
+    </div>
+
+    <hr />
+
+    <div class="text-center py-4">
+
+        <p class="text-muted">Amount Recorded</p>
+
+        <h1 class="text-success fw-bold">
+            ₹@Model.Amount.ToString("N2", culture)
+        </h1>
+
+    </div>
+
+    <hr />
+
+    <p class="text-center text-muted">
+        This is a computer-generated demonstration
+        receipt. It is not proof of a real payment.
+    </p>
+
+</div>
+
+<div class="mt-4 d-print-none">
+
+    <button type="button"
+            onclick="window.print()"
+            class="btn btn-primary">
+
+        <i class="bi bi-printer"></i>
+        Print / Save Receipt
+
+    </button>
+
+    <a asp-action="MyPayments"
+       class="btn btn-outline-secondary ms-2">
+
+        Back to Payments
+
+    </a>
+
+</div>
