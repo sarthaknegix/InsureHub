@@ -515,3 +515,6 @@ logs/
 **/bin/
 **/obj/
 **/TestResults/
+# Private interview preparation files
+/Company Details Preparation.html
+/Company Details Preparation_files/
